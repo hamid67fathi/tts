@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>آزمایشگاه صدا — XTTS فارسی</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700&display=swap');
+
+  :root {
+    --bg:       #0d0f14;
+    --surface:  #161921;
+    --border:   #252a36;
+    --accent:   #4f8ef7;
+    --accent2:  #7c5cfc;
+    --text:     #e8eaf0;
+    --muted:    #6b7280;
+    --success:  #34d399;
+    --error:    #f87171;
+    --wave:     #4f8ef7;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Vazirmatn', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 40px 20px 60px;
+  }
+
+  /* ── Header ── */
+  header {
+    width: 100%;
+    max-width: 680px;
+    text-align: center;
+    margin-bottom: 48px;
+  }
+
+  .logo-ring {
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 20px;
+    font-size: 28px;
+    box-shadow: 0 0 32px rgba(79,142,247,.3);
+    animation: pulse-ring 3s ease-in-out infinite;
+  }
+
+  @keyframes pulse-ring {
+    0%, 100% { box-shadow: 0 0 20px rgba(79,142,247,.2); }
+    50%       { box-shadow: 0 0 40px rgba(79,142,247,.5); }
+  }
+
+  h1 {
+    font-size: 1.8rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 0.9rem;
+    font-weight: 300;
+  }
+
+  /* ── Card ── */
+  .card {
+    width: 100%;
+    max-width: 680px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    margin-bottom: 20px;
+  }
+
+  label {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 10px;
+  }
+
+  textarea {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'Vazirmatn', sans-serif;
+    font-size: 1rem;
+    line-height: 1.7;
+    padding: 16px;
+    resize: vertical;
+    min-height: 130px;
+    transition: border-color .2s;
+    direction: rtl;
+  }
+
+  textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(79,142,247,.12);
+  }
+
+  .char-count {
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-align: left;
+    margin-top: 6px;
+  }
+
+  /* Sample texts */
+  .samples {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+    margin-bottom: 24px;
+  }
+
+  .sample-btn {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    color: var(--muted);
+    font-family: 'Vazirmatn', sans-serif;
+    font-size: 0.78rem;
+    padding: 5px 12px;
+    cursor: pointer;
+    transition: all .2s;
+    direction: rtl;
+  }
+
+  .sample-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* Synthesize button */
+  .btn-synth {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none;
+    border-radius: 10px;
+    color: #fff;
+    font-family: 'Vazirmatn', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity .2s, transform .1s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .btn-synth:hover  { opacity: .9; }
+  .btn-synth:active { transform: scale(.98); }
+  .btn-synth:disabled { opacity: .5; cursor: not-allowed; }
+
+  /* ── Player ── */
+  .player-card {
+    display: none;
+    width: 100%;
+    max-width: 680px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px 32px;
+    margin-bottom: 20px;
+  }
+
+  .player-card.visible { display: block; }
+
+  .player-label {
+    font-size: 0.75rem;
+    color: var(--muted);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  /* Waveform canvas */
+  #waveCanvas {
+    width: 100%;
+    height: 64px;
+    border-radius: 8px;
+    background: var(--bg);
+    margin-bottom: 16px;
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .btn-play {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    border: none;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff;
+    font-size: 16px;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: transform .1s;
+  }
+
+  .btn-play:active { transform: scale(.94); }
+
+  .progress-bar {
+    flex: 1;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    position: relative;
+    cursor: pointer;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 2px;
+    width: 0%;
+    transition: width .1s linear;
+  }
+
+  .time-display {
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    min-width: 80px;
+    text-align: center;
+    direction: ltr;
+  }
+
+  .btn-download {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--muted);
+    font-family: 'Vazirmatn', sans-serif;
+    font-size: 0.82rem;
+    padding: 8px 14px;
+    cursor: pointer;
+    transition: all .2s;
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  .btn-download:hover { border-color: var(--success); color: var(--success); }
+
+  /* ── Status / spinner ── */
+  .status {
+    display: none;
+    width: 100%;
+    max-width: 680px;
+    border-radius: 10px;
+    padding: 14px 20px;
+    font-size: 0.88rem;
+    margin-bottom: 16px;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .status.info    { display: flex; background: rgba(79,142,247,.1); border: 1px solid rgba(79,142,247,.25); color: var(--accent); }
+  .status.success { display: flex; background: rgba(52,211,153,.1); border: 1px solid rgba(52,211,153,.25); color: var(--success); }
+  .status.error   { display: flex; background: rgba(248,113,113,.1); border: 1px solid rgba(248,113,113,.25); color: var(--error); }
+
+  .spinner {
+    width: 16px; height: 16px;
+    border: 2px solid transparent;
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+    flex-shrink: 0;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── Server status badge ── */
+  .server-badge {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-bottom: 28px;
+  }
+
+  .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--muted);
+  }
+
+  .dot.online  { background: var(--success); box-shadow: 0 0 6px var(--success); }
+  .dot.offline { background: var(--error); }
+
+  /* History */
+  .history-section { width: 100%; max-width: 680px; }
+
+  .history-title {
+    font-size: 0.75rem;
+    color: var(--muted);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .history-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 8px;
+    gap: 12px;
+  }
+
+  .history-text {
+    font-size: 0.88rem;
+    color: var(--text);
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    direction: rtl;
+  }
+
+  .history-play {
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--muted);
+    font-size: 0.78rem;
+    padding: 4px 10px;
+    cursor: pointer;
+    transition: all .2s;
+    white-space: nowrap;
+  }
+
+  .history-play:hover { border-color: var(--accent); color: var(--accent); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-ring">🔊</div>
+  <h1>آزمایشگاه صدای فارسی</h1>
+  <p class="subtitle">موتور XTTS v2 — تبدیل متن فارسی به گفتار طبیعی</p>
+</header>
+
+<div class="server-badge">
+  <span class="dot" id="serverDot"></span>
+  <span id="serverStatus">در حال بررسی اتصال...</span>
+</div>
+
+<div id="statusMsg" class="status"></div>
+
+<div class="card">
+  <label>متن فارسی برای تبدیل</label>
+  <textarea id="textInput" placeholder="متن خود را اینجا وارد کنید...">سلام! این یک آزمایش سیستم تبدیل متن به گفتار فارسی است. موتور XTTS می‌تواند متن فارسی را با کیفیت طبیعی به صوت تبدیل کند.</textarea>
+  <div class="char-count"><span id="charCount">0</span> / 1000 کاراکتر</div>
+
+  <div class="samples">
+    <button class="sample-btn" onclick="setSample(0)">احوال‌پرسی</button>
+    <button class="sample-btn" onclick="setSample(1)">اخبار</button>
+    <button class="sample-btn" onclick="setSample(2)">اعداد و ارقام</button>
+    <button class="sample-btn" onclick="setSample(3)">شعر</button>
+    <button class="sample-btn" onclick="setSample(4)">پشتیبانی مشتری</button>
+  </div>
+
+  <button class="btn-synth" id="synthBtn" onclick="synthesize()">
+    <span>🎙</span>
+    <span>تبدیل به صوت</span>
+  </button>
+</div>
+
+<div class="player-card" id="playerCard">
+  <div class="player-label">خروجی صوتی</div>
+  <canvas id="waveCanvas"></canvas>
+  <div class="controls">
+    <button class="btn-play" id="playBtn" onclick="togglePlay()">▶</button>
+    <div class="progress-bar" id="progressBar" onclick="seekAudio(event)">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div class="time-display" id="timeDisplay">0:00 / 0:00</div>
+    <button class="btn-download" onclick="downloadAudio()">⬇ دانلود</button>
+  </div>
+</div>
+
+<div class="history-section" id="historySection" style="display:none">
+  <div class="history-title">آخرین درخواست‌ها</div>
+  <div id="historyList"></div>
+</div>
+
+<audio id="audioEl"></audio>
+
+<script>
+const SAMPLES = [
+  "سلام! حالت چطوره؟ امیدوارم روز خوبی داشته باشی.",
+  "بر اساس آخرین اخبار، بازار ارز دیجیتال امروز نوسانات زیادی داشته است.",
+  "قیمت تتر امروز یک هزار و دویست تومان است و بیت‌کوین در محدوده شصت هزار دلار معامله می‌شود.",
+  "بنشین اینجا و بگو با من سخن، از آنچه در دل داری، پنهان مکن.",
+  "سلام! به پشتیبانی آرزپایا خوش آمدید. چطور می‌توانم کمکتان کنم؟"
+];
+
+let currentAudioBlob = null;
+let audioContext = null;
+let history = [];
+
+const textEl    = document.getElementById('textInput');
+const synthBtn  = document.getElementById('synthBtn');
+const statusEl  = document.getElementById('statusMsg');
+const playerCard= document.getElementById('playerCard');
+const audioEl   = document.getElementById('audioEl');
+const playBtn   = document.getElementById('playBtn');
+const progressFill = document.getElementById('progressFill');
+const timeDisplay  = document.getElementById('timeDisplay');
+const charCountEl  = document.getElementById('charCount');
+
+// ── Char counter
+textEl.addEventListener('input', () => {
+  charCountEl.textContent = textEl.value.length;
+});
+charCountEl.textContent = textEl.value.length;
+
+// ── Sample texts
+function setSample(i) {
+  textEl.value = SAMPLES[i];
+  charCountEl.textContent = textEl.value.length;
+}
+
+// ── Server health check
+async function checkHealth() {
+  const dot = document.getElementById('serverDot');
+  const label = document.getElementById('serverStatus');
+  try {
+    const r = await fetch('/api/health', { signal: AbortSignal.timeout(4000) });
+    if (r.ok) {
+      dot.className = 'dot online';
+      label.textContent = 'سرور آنلاین — XTTS v2 آماده';
+    } else throw new Error();
+  } catch {
+    dot.className = 'dot offline';
+    label.textContent = 'سرور در دسترس نیست';
+  }
+}
+checkHealth();
+setInterval(checkHealth, 30000);
+
+// ── Synthesize
+async function synthesize() {
+  const text = textEl.value.trim();
+  if (!text) { showStatus('error', 'لطفاً متنی وارد کنید.'); return; }
+  if (text.length > 1000) { showStatus('error', 'متن نباید بیشتر از ۱۰۰۰ کاراکتر باشد.'); return; }
+
+  synthBtn.disabled = true;
+  showStatus('info', 'در حال تبدیل متن به صوت...', true);
+  playerCard.classList.remove('visible');
+
+  try {
+    const resp = await fetch('/api/tts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text, language: 'fa' })
+    });
+
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({}));
+      throw new Error(err.detail || `خطای سرور: ${resp.status}`);
+    }
+
+    const blob = await resp.blob();
+    currentAudioBlob = blob;
+    const url = URL.createObjectURL(blob);
+    audioEl.src = url;
+    audioEl.load();
+
+    audioEl.onloadedmetadata = () => {
+      drawWaveform(blob);
+      playerCard.classList.add('visible');
+      audioEl.play();
+      playBtn.textContent = '⏸';
+      addHistory(text, blob);
+      showStatus('success', 'صوت با موفقیت تولید شد ✓');
+    };
+
+  } catch (e) {
+    showStatus('error', e.message || 'خطای ناشناخته');
+  } finally {
+    synthBtn.disabled = false;
+  }
+}
+
+// ── Audio controls
+audioEl.addEventListener('timeupdate', () => {
+  if (!audioEl.duration) return;
+  const pct = (audioEl.currentTime / audioEl.duration) * 100;
+  progressFill.style.width = pct + '%';
+  timeDisplay.textContent = `${fmt(audioEl.currentTime)} / ${fmt(audioEl.duration)}`;
+});
+
+audioEl.addEventListener('ended', () => { playBtn.textContent = '▶'; });
+
+function togglePlay() {
+  if (audioEl.paused) { audioEl.play(); playBtn.textContent = '⏸'; }
+  else                { audioEl.pause(); playBtn.textContent = '▶'; }
+}
+
+function seekAudio(e) {
+  const bar = document.getElementById('progressBar');
+  const pct = (e.offsetX / bar.offsetWidth);
+  audioEl.currentTime = pct * audioEl.duration;
+}
+
+function fmt(s) {
+  const m = Math.floor(s / 60);
+  return `${m}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+}
+
+function downloadAudio() {
+  if (!currentAudioBlob) return;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(currentAudioBlob);
+  a.download = `persian_tts_${Date.now()}.wav`;
+  a.click();
+}
+
+// ── Waveform visualizer
+async function drawWaveform(blob) {
+  const canvas = document.getElementById('waveCanvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = canvas.offsetWidth * 2;
+  canvas.height = 128;
+
+  try {
+    const ac = new (window.AudioContext || window.webkitAudioContext)();
+    const buf = await blob.arrayBuffer();
+    const decoded = await ac.decodeAudioData(buf);
+    const data = decoded.getChannelData(0);
+    const step = Math.ceil(data.length / (canvas.width / 2));
+    const amp = canvas.height / 2;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const grad = ctx.createLinearGradient(0, 0, canvas.width, 0);
+    grad.addColorStop(0,   '#4f8ef7');
+    grad.addColorStop(0.5, '#7c5cfc');
+    grad.addColorStop(1,   '#4f8ef7');
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+
+    for (let i = 0; i < canvas.width / 2; i++) {
+      let min = 1, max = -1;
+      for (let j = 0; j < step; j++) {
+        const v = data[i * step + j] || 0;
+        if (v < min) min = v;
+        if (v > max) max = v;
+      }
+      ctx.moveTo(i * 2, amp + min * amp * 0.9);
+      ctx.lineTo(i * 2, amp + max * amp * 0.9);
+    }
+    ctx.stroke();
+  } catch { /* fallback — no waveform */ }
+}
+
+// ── Status messages
+function showStatus(type, msg, spinner = false) {
+  statusEl.className = `status ${type}`;
+  statusEl.innerHTML = spinner
+    ? `<div class="spinner"></div><span>${msg}</span>`
+    : `<span>${type === 'success' ? '✓' : type === 'error' ? '✗' : 'ℹ'}</span><span>${msg}</span>`;
+}
+
+// ── History
+function addHistory(text, blob) {
+  history.unshift({ text, blob });
+  if (history.length > 5) history.pop();
+  renderHistory();
+}
+
+function renderHistory() {
+  const sec  = document.getElementById('historySection');
+  const list = document.getElementById('historyList');
+  if (!history.length) { sec.style.display = 'none'; return; }
+  sec.style.display = 'block';
+  list.innerHTML = history.map((h, i) => `
+    <div class="history-item">
+      <span class="history-text">${h.text.substring(0, 60)}${h.text.length > 60 ? '...' : ''}</span>
+      <button class="history-play" onclick="playHistory(${i})">▶ پخش</button>
+    </div>
+  `).join('');
+}
+
+function playHistory(i) {
+  const h = history[i];
+  if (!h) return;
+  currentAudioBlob = h.blob;
+  audioEl.src = URL.createObjectURL(h.blob);
+  audioEl.load();
+  audioEl.onloadedmetadata = () => {
+    playerCard.classList.add('visible');
+    audioEl.play();
+    playBtn.textContent = '⏸';
+  };
+}
+</script>
+</body>
+</html>

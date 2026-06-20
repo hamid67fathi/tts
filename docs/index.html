@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مستندات راه‌اندازی — Persian TTS (XTTS v2)</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg:       #0d0f14;
+    --surface:  #161921;
+    --surface2: #1c2029;
+    --border:   #252a36;
+    --accent:   #4f8ef7;
+    --accent2:  #7c5cfc;
+    --text:     #e8eaf0;
+    --muted:    #8b92a3;
+    --dim:      #6b7280;
+    --success:  #34d399;
+    --warning:  #fbbf24;
+    --error:    #f87171;
+    --code-bg:  #0a0c10;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Vazirmatn', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.8;
+    min-height: 100vh;
+  }
+
+  code, pre, .mono { font-family: 'JetBrains Mono', monospace; direction: ltr; }
+
+  .layout {
+    display: flex;
+    max-width: 1280px;
+    margin: 0 auto;
+  }
+
+  /* ── Sidebar ── */
+  aside {
+    width: 260px;
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 32px 20px;
+    border-left: 1px solid var(--border);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .brand-ring {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    box-shadow: 0 0 24px rgba(79,142,247,.3);
+    flex-shrink: 0;
+  }
+
+  .brand-title { font-size: 1rem; font-weight: 700; }
+  .brand-sub   { font-size: 0.72rem; color: var(--dim); }
+
+  .nav-group-title {
+    font-size: 0.7rem;
+    color: var(--dim);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin: 22px 0 10px;
+  }
+
+  nav a {
+    display: block;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.86rem;
+    padding: 7px 12px;
+    border-radius: 8px;
+    margin-bottom: 2px;
+    transition: all .15s;
+    border-right: 2px solid transparent;
+  }
+
+  nav a:hover { background: var(--surface); color: var(--text); }
+  nav a.active { color: var(--accent); background: rgba(79,142,247,.08); border-right-color: var(--accent); }
+
+  /* ── Main ── */
+  main {
+    flex: 1;
+    padding: 48px 56px 120px;
+    max-width: 860px;
+    min-width: 0;
+  }
+
+  .hero {
+    margin-bottom: 48px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .hero h1 {
+    font-size: 2.1rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 12px;
+  }
+
+  .hero p { color: var(--muted); font-size: 1rem; max-width: 640px; }
+
+  .badges { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .badge b { color: var(--text); font-weight: 600; }
+
+  section { margin-bottom: 56px; scroll-margin-top: 24px; }
+
+  h2 {
+    font-size: 1.45rem;
+    font-weight: 700;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px; height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff;
+    font-size: 0.95rem;
+    font-weight: 700;
+    flex-shrink: 0;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  h3 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin: 28px 0 12px;
+    color: var(--text);
+  }
+
+  p { color: var(--muted); margin-bottom: 14px; }
+  main p strong, li strong { color: var(--text); font-weight: 600; }
+
+  a.link { color: var(--accent); text-decoration: none; }
+  a.link:hover { text-decoration: underline; }
+
+  ul, ol { margin: 0 0 16px; padding-right: 22px; color: var(--muted); }
+  li { margin-bottom: 7px; }
+
+  kbd, .ic {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 1px 7px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82rem;
+    color: var(--accent);
+    direction: ltr;
+    display: inline-block;
+  }
+
+  /* ── Code blocks ── */
+  .code-wrap { position: relative; margin: 0 0 18px; }
+
+  .code-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-bottom: none;
+    border-radius: 10px 10px 0 0;
+    padding: 8px 14px;
+  }
+
+  .code-lang {
+    font-size: 0.72rem;
+    color: var(--dim);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .copy-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--muted);
+    font-family: 'Vazirmatn', sans-serif;
+    font-size: 0.74rem;
+    padding: 3px 10px;
+    cursor: pointer;
+    transition: all .15s;
+  }
+
+  .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .copy-btn.copied { border-color: var(--success); color: var(--success); }
+
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 0 0 10px 10px;
+    padding: 16px 18px;
+    overflow-x: auto;
+    font-size: 0.84rem;
+    line-height: 1.7;
+  }
+
+  pre code { color: #c9d1e0; }
+  .cmt { color: #5b6472; }
+  .kw  { color: #7c5cfc; }
+  .str { color: #34d399; }
+
+  /* inline single-line code (no head) */
+  p code, li code {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 1px 6px;
+    font-size: 0.82rem;
+    color: #c9d1e0;
+  }
+
+  /* ── Callouts ── */
+  .note {
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin: 0 0 18px;
+    font-size: 0.9rem;
+    border: 1px solid;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .note .ico { font-size: 1.1rem; flex-shrink: 0; line-height: 1.6; }
+  .note p { margin: 0; }
+
+  .note.info    { background: rgba(79,142,247,.08); border-color: rgba(79,142,247,.25); }
+  .note.info p  { color: #aac6f7; }
+  .note.warn    { background: rgba(251,191,36,.07); border-color: rgba(251,191,36,.25); }
+  .note.warn p  { color: #f5d98a; }
+  .note.danger  { background: rgba(248,113,113,.07); border-color: rgba(248,113,113,.25); }
+  .note.danger p{ color: #f7adad; }
+  .note.ok      { background: rgba(52,211,153,.07); border-color: rgba(52,211,153,.25); }
+  .note.ok p    { color: #93e6c4; }
+
+  /* ── Table ── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0 0 18px;
+    font-size: 0.88rem;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  th, td { padding: 11px 14px; text-align: right; border-bottom: 1px solid var(--border); }
+  th { background: var(--surface2); color: var(--text); font-weight: 600; font-size: 0.82rem; }
+  td { color: var(--muted); }
+  tr:last-child td { border-bottom: none; }
+  td code { white-space: nowrap; }
+
+  /* ── Arch diagram ── */
+  .arch {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 26px;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .arch-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    text-align: center;
+    min-width: 96px;
+  }
+
+  .arch-box .t { font-size: 0.85rem; font-weight: 600; color: var(--text); }
+  .arch-box .s { font-size: 0.7rem; color: var(--dim); font-family: 'JetBrains Mono', monospace; }
+  .arch-arrow { color: var(--accent); font-size: 1.3rem; }
+
+  /* ── Footer ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding-top: 24px;
+    margin-top: 40px;
+    color: var(--dim);
+    font-size: 0.82rem;
+  }
+
+  /* ── Progress checklist ── */
+  .checklist {
+    list-style: none;
+    padding: 0;
+  }
+  .checklist li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    color: var(--muted);
+  }
+  .checklist .chk {
+    width: 18px; height: 18px;
+    border: 2px solid var(--border);
+    border-radius: 5px;
+    flex-shrink: 0;
+  }
+
+  /* responsive */
+  @media (max-width: 880px) {
+    aside { display: none; }
+    main { padding: 32px 22px 80px; }
+    .hero h1 { font-size: 1.7rem; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <!-- ───── Sidebar ───── -->
+  <aside>
+    <div class="brand">
+      <div class="brand-ring">🔊</div>
+      <div>
+        <div class="brand-title">Persian TTS</div>
+        <div class="brand-sub">راهنمای نصب XTTS v2</div>
+      </div>
+    </div>
+
+    <nav id="nav">
+      <div class="nav-group-title">شروع</div>
+      <a href="#overview">معرفی و معماری</a>
+      <a href="#requirements">پیش‌نیازها</a>
+      <a href="#connect">اتصال SSH به سرور</a>
+
+      <div class="nav-group-title">نصب گام‌به‌گام</div>
+      <a href="#step1">۱. بررسی سیستم</a>
+      <a href="#step2">۲. نصب پکیج‌ها</a>
+      <a href="#step3">۳. پوشه و محیط مجازی</a>
+      <a href="#step4">۴. نصب پایتون</a>
+      <a href="#step5">۵. دانلود مدل</a>
+      <a href="#step6">۶. تست محلی</a>
+      <a href="#step7">۷. سرویس FastAPI</a>
+      <a href="#step8">۸. تنظیم Supervisor</a>
+      <a href="#step9">۹. تنظیم Nginx</a>
+      <a href="#step10">۱۰. صفحه وب</a>
+      <a href="#step11">۱۱. اجرای سرویس‌ها</a>
+      <a href="#step12">۱۲. تست نهایی</a>
+
+      <div class="nav-group-title">روش سریع</div>
+      <a href="#oneclick">نصب یک‌مرحله‌ای</a>
+
+      <div class="nav-group-title">پایان</div>
+      <a href="#troubleshoot">مشکل‌یابی</a>
+      <a href="#commands">دستورات مفید</a>
+    </nav>
+  </aside>
+
+  <!-- ───── Main ───── -->
+  <main>
+
+    <div class="hero">
+      <h1>راه‌اندازی سیستم تبدیل متن فارسی به گفتار</h1>
+      <p>این مستند، نصب کامل موتور <strong>XTTS v2</strong> به‌همراه سرویس FastAPI و صفحهٔ وب را روی یک سرور <strong>اوبونتو تازه‌نصب</strong> قدم‌به‌قدم توضیح می‌دهد. کافیست دستورها را به‌ترتیب روی سرور اجرا کنی.</p>
+      <div class="badges">
+        <span class="badge">🐧 <b>Ubuntu</b> 20.04 / 22.04+</span>
+        <span class="badge">🧠 <b>XTTS v2</b> (Coqui)</span>
+        <span class="badge">⚡ <b>FastAPI</b> + Uvicorn</span>
+        <span class="badge">🌐 <b>Nginx</b> + Supervisor</span>
+        <span class="badge">🗣 زبان <b>fa</b></span>
+      </div>
+    </div>
+
+    <!-- Overview -->
+    <section id="overview">
+      <h2>معرفی و معماری</h2>
+      <p>کل مسیر یک درخواست از کاربر تا تولید صوت به این شکل است:</p>
+      <div class="arch">
+        <div class="arch-box"><div class="t">مرورگر</div><div class="s">صفحه وب</div></div>
+        <span class="arch-arrow">←</span>
+        <div class="arch-box"><div class="t">Nginx</div><div class="s">:80</div></div>
+        <span class="arch-arrow">←</span>
+        <div class="arch-box"><div class="t">FastAPI</div><div class="s">:8000</div></div>
+        <span class="arch-arrow">←</span>
+        <div class="arch-box"><div class="t">XTTS v2</div><div class="s">موتور TTS</div></div>
+      </div>
+      <p>Nginx روی پورت ۸۰ هم صفحهٔ وب ایستا را سرو می‌کند و هم درخواست‌های <span class="ic">/api/</span> را به FastAPI روی پورت داخلی ۸۰۰۰ پاس می‌دهد. Supervisor مسئول زنده‌نگه‌داشتن سرویس FastAPI است.</p>
+
+      <table>
+        <tr><th>کامپوننت</th><th>نقش</th><th>مسیر / پورت</th></tr>
+        <tr><td>Nginx</td><td>وب‌سرور و پروکسی معکوس</td><td><code>:80</code></td></tr>
+        <tr><td>FastAPI / Uvicorn</td><td>API تبدیل متن به صوت</td><td><code>127.0.0.1:8000</code></td></tr>
+        <tr><td>Supervisor</td><td>اجرای دائمی و ری‌استارت سرویس</td><td><code>persian-tts</code></td></tr>
+        <tr><td>XTTS v2</td><td>موتور تولید گفتار</td><td><code>/opt/persian-tts</code></td></tr>
+      </table>
+    </section>
+
+    <!-- Requirements -->
+    <section id="requirements">
+      <h2>پیش‌نیازها</h2>
+      <ul>
+        <li>یک سرور <strong>اوبونتو ۲۰.۰۴ یا بالاتر</strong> (تازه‌نصب، خالی).</li>
+        <li>دسترسی <strong>root</strong> یا کاربری با sudo از طریق SSH.</li>
+        <li>حداقل <strong>۴ گیگابایت RAM</strong> (۸ گیگ پیشنهادی) و <strong>۱۰ گیگ فضای آزاد</strong> دیسک.</li>
+        <li>اتصال اینترنت پایدار (مدل حدود ۳ تا ۵ گیگابایت دانلود دارد).</li>
+        <li>اختیاری: کارت گرافیک <strong>NVIDIA با CUDA</strong> برای سرعت بسیار بیشتر.</li>
+      </ul>
+      <div class="note warn">
+        <span class="ico">⚠️</span>
+        <p>روی <strong>CPU</strong> تولید هر جمله حدود ۱۰ تا ۳۰ ثانیه طول می‌کشد. با <strong>GPU</strong> به ۱ تا ۳ ثانیه کاهش می‌یابد. اگر GPU نداری مشکلی نیست — همه‌چیز در حالت CPU کار می‌کند.</p>
+      </div>
+    </section>
+
+    <!-- Connect SSH -->
+    <section id="connect">
+      <h2>اتصال SSH به سرور</h2>
+      <p>از روی سیستم خودت (ویندوز/مک/لینوکس) با دستور زیر وارد سرور شو. به‌جای مقادیر نمونه، آی‌پی و کاربر واقعی خودت را بگذار:</p>
+      <div class="code-wrap">
+        <div class="code-head"><span class="code-lang">bash · local</span><button class="copy-btn">کپی</button></div>
+        <pre><code>ssh root@YOUR_SERVER_IP</code></pre>
+      </div>
+      <div class="note info">
+        <span class="ico">ℹ️</span>
+        <p>اگر کاربرت root نیست، قبل از همهٔ دستورهای نصب یک‌بار <code>sudo su -</code> بزن تا کاربر root شوی؛ تمام مسیرها در این راهنما با فرض دسترسی root نوشته شده‌اند.</p>
+      </div>
+    </section>
+
+    <!-- STEP 1 -->
+    <section id="step1">
+      <h2><span class="step-num">۱</span> بررسی وضعیت سیستم</h2>
+      <p>ابتدا مطمئن شو سیستم، حافظه، دیسک و وجود/عدم‌وجود GPU را می‌شناسی:</p>
+      <div class="code-wrap">
+        <div class="code-head"><span class="code-lang">bash · server</span><button class="copy-btn">کپی</button></div>
+<pre><code>uname -a
+lsb_release -a
+nvidia-smi || echo <span class="str">"NO_GPU"</span>
+free -h
+df -h /
+python3 --version || echo <span class="str">"NO_PYTHON"</span></code></pre>
+      </div>
+      <p>اگر خروجی <code>nvidia-smi</code> مشخصات کارت گرافیک را نشان داد، یعنی GPU داری و می‌توانی در گام ۴ نسخهٔ CUDA پای‌تورچ را نصب کنی.</p>
+    </section>
+
+    <!-- STEP 2 -->
+    <section id="step2">
+      <h2><span class="step-num">۲</span> نصب پکیج‌های سیستمی</h2>
+      <p>پکیج‌های پایه‌ای موردنیاز (پایتون، ابزار صوتی، Nginx و Supervisor) را نصب کن:</p>
+      <div class="code-wrap">
+        <div class="code-head"><span class="code-lang">bash · server</span><button class="copy-btn">کپی</button></div>
+<pre><code>apt-get update -y
+apt-get install -y python3 python3-pip python3-venv git curl wget \
+ espeak-ng libsndfile1 ffmpeg nginx supervisor build-essential \
+ libssl-dev libffi-dev python3-dev</code></pre>
+      </div>
+      <table>
+        <tr><th>پکیج</th><th>کاربرد</th></tr>
+        <tr><td><code>espeak-ng</code></td><td>موتور فونتیک موردنیاز TTS</td></tr>
+        <tr><td><code>libsndfile1 / ffmpeg</code></td><td>پردازش و ذخیرهٔ فایل صوتی</td></tr>
+        <tr><td><code>nginx</code></td><td>وب‌سرور و پروکسی</td></tr>
+        <tr><td><code>supervisor</code></td><td>اجرای دائمی سرویس</td></tr>
+        <tr><td><code>build-essential</code></td><td>کامپایل وابستگی‌های پایتون</td></tr>
+      </table>
+    </section>
+
+    <!-- STEP 3 -->
+    <section id="step3">
+      <h2><span class="step-num">۳</span> ساخت پوشهٔ پروژه و محیط مجازی</h2>
+      <div class="code-wrap">
+        <div class="code-head"><span class="code-lang">bash · server</span><button class="copy-btn">کپی</button></div>
+<pre><code>mkdir -p /opt/persian-tts
+cd /opt/persian-tts
+python3 -m venv venv
+source venv/bin/activate
+pip install --upgrade pip</code></pre>
+      </div>
+      <div class="note info">
+        <span class="ico">ℹ️</span>
+        <p>پس از <code>source venv/bin/activate</code> باید عبارت <code>(venv)</code> ابتدای خط فرمان ظاهر شود. تمام گام‌های بعدی باید داخل همین محیط فعال انجام شوند.</p>
+      </div>
+    </section>
+
+    <!-- STEP 4 -->
+    <section id="step4">
+      <h2><span class="step-num">۴</span> نصب وابستگی‌های پایتون</h2>
+      <div class="note danger">
+        <span class="ico">📌</span>
+        <p>نسخه‌ها حتماً باید <strong>pin</strong> شوند. کتابخانهٔ <code>TTS==0.22.0</code> قدیمی است و با نسخه‌های جدید <code>torch</code> و <code>transformers</code> ناسازگار است: <strong>torch ۲.۶ به بالا</strong> به‌خاطر تغییر پیش‌فرض <code>weights_only=True</code> بارگذاری چک‌پوینت XTTS را می‌شکند، و <strong>transformers ۴.۴۱ به بالا</strong> کلاس <code>BeamSearchScorer</code> موردنیاز XTTS را حذف کرده است.</p>
+      </div>
+      <h3>الف) پای‌تورچ — حالت CPU (پیش‌فرض)</h3>
+      <div class="code-wrap">
+        <div class="code-head"><span class="code-lang">bash · server</span><button class="copy-btn">کپی</button></div>
+<pre><code>pip install "torch==2.5.1" "torchaudio==2.5.1" --index-url https://download.pytorch.org/whl/cpu</code></pre>
+      </div>
+      <h3>ب) اگر GPU داری (CUDA)</h3>
+      <div class="code-wrap">
+        <div class="code-head"><span class="code-lang">bash · server</span><button class="copy-btn">کپی</button></div>
+<pre><code>pip install "torch==2.5.1" "torchaudio==2.5.1" --index-url https://download.pytorch.org/whl/cu118</code></pre>
+      </div>
+      <h3>ج) نصب TTS و وابستگی‌های API</h3>
+      <div class="code-wrap">
+        <div class="code-head"><span class="code-lang">bash · server</span><button class="copy-btn">کپی</button></div>
+<pre><code>pip install "TTS==0.22.0"
+pip install "transformers==4.40.2"
+pip install fastapi uvicorn python-multipart aiofiles</code></pre>
+      </div>
+      <div class="note warn">
+        <span class="ico">⚠️</span>
+        <p>اگر نصب به‌دلیل کمبود حافظه قطع شد، فلگ <code>--no-cache-dir</code> را اضافه کن. اگر دانلود torch تایم‌اوت داد، با <code>--timeout 300</code> دوباره اجرا کن.</p>
+      </div>
+    </section>
+
+    <!-- STEP 5 -->
+    <section id="step5">
+      <h2><span class="step-num">۵</span> دانلود مدل XTTS v2</h2>
+      <p>این مرحله مدل را برای اولین بار دانلود می‌کند (۳ تا ۵ گیگابایت — ممکن است ۵ تا ۱۰ دقیقه طول بکشد):</p>
+      <div class="code-wrap">
+        <div class="code-head"><span class="code-lang">bash · server</span><button class="copy-btn">کپی</button></div>
+<pre><code>export COQUI_TOS_AGREED=1
+python3 - &lt;&lt;'EOF'
+<span class="kw">from</span> TTS.api <span class="kw">import</span> TTS
+tts = TTS(<span class="str">"tts_models/multilingual/multi-dataset/xtts_v2"</span>, gpu=<span class="kw">False</span>)
+print(<span class="str">"Model downloaded successfully"</span>)
+EOF</code></pre>
+      </div>
+      <div class="note info">
+        <span class="ico">ℹ️</span>
+        <p>متغیر <code>COQUI_TOS_AGREED=1</code> توافق با شرایط استفادهٔ Coqui را تأیید می‌کند و از توقف برای پرسش تعاملی جلوگیری می‌کند.</p>
+      </div>
+    </section>
+
+    <!-- STEP 6 -->
+    <section id="step6">
+      <h2><span class="step-num">۶</span> تست محلی موتور TTS</h2>
+      <p>یک فایل صوتی نمونه بساز تا مطمئن شوی موتور درست کار می‌کند:</p>
+      <div class="code-wrap">
+        <div class="code-head"><span class="code-lang">bash · server</span><button class="copy-btn">کپی</button></div>
+<pre><code>python3 - &lt;&lt;'EOF'
+<span class="kw">from</span> TTS.api <span class="kw">import</span> TTS
+tts = TTS(<span class="str">"tts_models/multilingual/multi-dataset/xtts_v2"</span>, gpu=<span class="kw">False</span>)
+tts.tts_to_file(
+    text=<span class="str">"سلام! این یک تست سیستم تبدیل متن به گفتار فارسی است."</span>,
+    language=<span class="str">"fa"</span>,
+    file_path=<span class="str">"/opt/persian-tts/test_output.wav"</span>
+)
+print(<span class="str">"TTS test successful"</span>)
+EOF
+ls -lh /opt/persian-tts/test_output.wav</code></pre>
+      </div>
+      <div class="note ok">
+        <span class="ico">✅</span>
+        <p>اگر فایل <code>test_output.wav</code> با حجمی غیرصفر ساخته شد، موتور آماده است.</p>
+      </div>
+    </section>
+
+    <!-- STEP 7 -->
+    <section id="step7">
+      <h2><span class="step-num">۷</span> نوشتن سرویس FastAPI</h2>
+      <p>فایل <code>/opt/persian-tts/app.py</code> را با محتوای زیر بساز. این سرویس endpointهای <span class="ic">/tts</span>، <span class="ic">/health</span> دارد و خروجی‌ها را با md5 کش می‌کند:</p>
+      <div class="code-wrap">
+        <div class="code-head"><span class="code-lang">bash · server</span><button class="copy-btn">کپی</button></div>
+<pre><code>cat &gt; /opt/persian-tts/app.py &lt;&lt;'PYEOF'
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from pydantic import BaseModel
+import os, hashlib, asyncio, logging
+from pathlib import Path
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+os.environ["COQUI_TOS_AGREED"] = "1"
+
+app = FastAPI(title="Persian TTS API", version="1.0.0")
+app.add_middleware(CORSMiddleware, allow_origins=["*"],
+                   allow_methods=["*"], allow_headers=["*"])
+
+CACHE_DIR = Path("/opt/persian-tts/audio_cache")
+CACHE_DIR.mkdir(exist_ok=True)
+tts_engine = None
+
+@app.on_event("startup")
+async def load_model():
+    global tts_engine
+    logger.info("Loading XTTS v2...")
+    from TTS.api import TTS
+    tts_engine = TTS("tts_models/multilingual/multi-dataset/xtts_v2", gpu=False)
+    logger.info("Model ready.")
+
+class TTSRequest(BaseModel):
+    text: str
+    language: str = "fa"
+
+@app.get("/health")
+async def health():
+    return {"status": "ok", "model": "xtts_v2"}
+
+@app.post("/tts")
+async def synthesize(req: TTSRequest):
+    if not tts_engine:
+        raise HTTPException(503, "Model not loaded")
+    text = req.text.strip()
+    if not text:
+        raise HTTPException(400, "Empty text")
+    if len(text) &gt; 1000:
+        raise HTTPException(400, "Text too long")
+    key = hashlib.md5(f"{text}_{req.language}".encode()).hexdigest()
+    path = CACHE_DIR / f"{key}.wav"
+    if not path.exists():
+        loop = asyncio.get_event_loop()
+        await loop.run_in_executor(None, lambda: tts_engine.tts_to_file(
+            text=text, language=req.language, file_path=str(path)
+        ))
+    return FileResponse(str(path), media_type="audio/wav")
+
+@app.get("/")
+async def root():
+    return {"message": "Persian TTS API running"}
+PYEOF</code></pre>
+      </div>
+    </section>
+
+    <!-- STEP 8 -->
+    <section id="step8">
+      <h2><span class="step-num">۸</span> تنظیم Supervisor</h2>
+      <p>فایل کانفیگ Supervisor را بساز تا سرویس به‌صورت دائمی اجرا و در صورت خطا ری‌استارت شود:</p>
+      <div class="code-wrap">
+        <div class="code-head"><span class="code-lang">bash · server</span><button class="copy-btn">کپی</button></div>
+<pre><code>mkdir -p /var/log/supervisor
+cat &gt; /etc/supervisor/conf.d/persian-tts.conf &lt;&lt;'SUPEOF'
+[program:persian-tts]
+command=/opt/persian-tts/venv/bin/uvicorn app:app --host 127.0.0.1 --port 8000 --workers 1
+directory=/opt/persian-tts
+user=root
+autostart=true
+autorestart=true
+stopasgroup=true
+killasgroup=true
+stderr_logfile=/var/log/supervisor/persian-tts.log
+stdout_logfile=/var/log/supervisor/persian-tts.log
+environment=HOME="/root",USER="root",COQUI_TOS_AGREED="1"
+startretries=3
+startsecs=40
+SUPEOF</code></pre>
+      </div>
+      <div class="note warn">
+        <span class="ico">⚠️</span>
+        <p>مقدار <code>startsecs=40</code> مهم است: لود شدن مدل حدود ۴۰ ثانیه طول می‌کشد و بدون این مقدار، Supervisor سرویس را زودتر «شکست‌خورده» تلقی می‌کند.</p>
+      </div>
+    </section>
+
+    <!-- STEP 9 -->
+    <section id="step9">
+      <h2><span class="step-num">۹</span> تنظیم Nginx</h2>
+      <div class="code-wrap">
+        <div class="code-head"><span class="code-lang">bash · server</span><button class="copy-btn">کپی</button></div>
+<pre><code>cat &gt; /etc/nginx/sites-available/persian-tts &lt;&lt;'NGEOF'
+server {
+    listen 80;
+    server_name _;
+    root /var/www/persian-tts;
+    index index.html;
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+
+    location /api/ {
+        proxy_pass http://127.0.0.1:8000/;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_read_timeout 180s;
+        proxy_connect_timeout 10s;
+    }
+}
+NGEOF</code></pre>
+      </div>
+      <p>سپس سایت را فعال کن، پیش‌فرض را حذف کن و کانفیگ را تست کن:</p>
+      <div class="code-wrap">
+        <div class="code-head"><span class="code-lang">bash · server</span><button class="copy-btn">کپی</button></div>
+<pre><code>ln -sf /etc/nginx/sites-available/persian-tts /etc/nginx/sites-enabled/persian-tts
+rm -f /etc/nginx/sites-enabled/default
+nginx -t</code></pre>
+      </div>
+      <div class="note ok">
+        <span class="ico">✅</span>
+        <p>خروجی <code>nginx -t</code> باید با <code>syntax is ok</code> و <code>test is successful</code> پایان یابد.</p>
+      </div>
+    </section>
+
+    <!-- STEP 10 -->
+    <section id="step10">
+      <h2><span class="step-num">۱۰</span> قرار دادن صفحهٔ وب</h2>
+      <p>پوشهٔ وب را بساز و فایل <code>web/index.html</code> این پروژه را در آن کپی کن:</p>
+      <div class="code-wrap">
+        <div class="code-head"><span class="code-lang">bash · server</span><button class="copy-btn">کپی</button></div>
+<pre><code>mkdir -p /var/www/persian-tts</code></pre>
+      </div>
+      <p>از روی سیستم محلی، فایل را با <code>scp</code> به سرور بفرست (این دستور را روی سیستم خودت اجرا کن، نه روی سرور):</p>
+      <div class="code-wrap">
+        <div class="code-head"><span class="code-lang">bash · local</span><button class="copy-btn">کپی</button></div>
+<pre><code>scp web/index.html root@YOUR_SERVER_IP:/var/www/persian-tts/index.html</code></pre>
+      </div>
+    </section>
+
+    <!-- STEP 11 -->
+    <section id="step11">
+      <h2><span class="step-num">۱۱</span> اجرای سرویس‌ها</h2>
+      <div class="code-wrap">
+        <div class="code-head"><span class="code-lang">bash · server</span><button class="copy-btn">کپی</button></div>
+<pre><code>systemctl enable supervisor
+systemctl restart supervisor
+supervisorctl reread
+supervisorctl update
+supervisorctl start persian-tts
+
+systemctl restart nginx
+systemctl enable nginx</code></pre>
+      </div>
+      <div class="note info">
+        <span class="ico">ℹ️</span>
+        <p>برای دیدن وضعیت سرویس: <code>supervisorctl status persian-tts</code>. اولین اجرا به‌خاطر لود مدل حدود ۴۰ ثانیه زمان می‌برد تا به وضعیت <code>RUNNING</code> برسد.</p>
+      </div>
+    </section>
+
+    <!-- STEP 12 -->
+    <section id="step12">
+      <h2><span class="step-num">۱۲</span> تست نهایی (Smoke Test)</h2>
+      <div class="code-wrap">
+        <div class="code-head"><span class="code-lang">bash · server</span><button class="copy-btn">کپی</button></div>
+<pre><code>sleep 5
+curl -s -X POST http://localhost:8000/tts \
+ -H <span class="str">"Content-Type: application/json"</span> \
+ -d <span class="str">'{"text":"سلام دنیا"}'</span> \
+ -o /tmp/smoke_test.wav
+ls -lh /tmp/smoke_test.wav
+
+curl -s http://localhost/api/health
+curl -s http://localhost/</code></pre>
+      </div>
+      <div class="note ok">
+        <span class="ico">🎉</span>
+        <p>اگر فایل <code>smoke_test.wav</code> ساخته شد و <code>/api/health</code> پاسخ <code>{"status":"ok"}</code> داد، نصب کامل است! حالا در مرورگر به <code>http://YOUR_SERVER_IP/</code> برو.</p>
+      </div>
+
+      <h3>چک‌لیست نهایی</h3>
+      <ul class="checklist">
+        <li><span class="chk"></span> سرویس <code>persian-tts</code> در وضعیت RUNNING است</li>
+        <li><span class="chk"></span> <code>nginx -t</code> موفق بود و Nginx ری‌استارت شد</li>
+        <li><span class="chk"></span> <code>/api/health</code> پاسخ ok می‌دهد</li>
+        <li><span class="chk"></span> صفحهٔ وب در مرورگر باز و سالم است</li>
+        <li><span class="chk"></span> تبدیل متن نمونه به صوت کار می‌کند</li>
+      </ul>
+    </section>
+
+    <!-- One click -->
+    <section id="oneclick">
+      <h2>روش سریع: نصب یک‌مرحله‌ای</h2>
+      <p>به‌جای اجرای دستی همهٔ گام‌ها، می‌توانی اسکریپت آمادهٔ <code>scripts/deploy.sh</code> را روی سرور اجرا کنی که گام‌های ۱ تا ۱۲ را خودکار انجام می‌دهد:</p>
+      <div class="code-wrap">
+        <div class="code-head"><span class="code-lang">bash · local → server</span><button class="copy-btn">کپی</button></div>
+<pre><code><span class="cmt"># ۱) آپلود اسکریپت و صفحهٔ وب از سیستم محلی</span>
+scp scripts/deploy.sh root@YOUR_SERVER_IP:/tmp/deploy.sh
+scp web/index.html  root@YOUR_SERVER_IP:/tmp/index.html
+
+<span class="cmt"># ۲) اجرای اسکریپت روی سرور</span>
+ssh root@YOUR_SERVER_IP <span class="str">'chmod +x /tmp/deploy.sh && bash /tmp/deploy.sh'</span>
+
+<span class="cmt"># ۳) قرار دادن صفحهٔ وب در محل نهایی</span>
+ssh root@YOUR_SERVER_IP <span class="str">'cp /tmp/index.html /var/www/persian-tts/index.html'</span></code></pre>
+      </div>
+      <div class="note warn">
+        <span class="ico">⚠️</span>
+        <p>اسکریپت <code>deploy.sh</code> پوشهٔ <code>/var/www/persian-tts</code> را می‌سازد اما خود فایل <code>index.html</code> را کپی نمی‌کند؛ مرحلهٔ ۳ بالا را فراموش نکن.</p>
+      </div>
+    </section>
+
+    <!-- Troubleshoot -->
+    <section id="troubleshoot">
+      <h2>مشکل‌یابی</h2>
+      <table>
+        <tr><th>مشکل</th><th>راه‌حل</th></tr>
+        <tr><td>نصب pip به‌خاطر کمبود حافظه قطع می‌شود</td><td>فلگ <code>--no-cache-dir</code> اضافه کن</td></tr>
+        <tr><td>دانلود torch تایم‌اوت می‌دهد</td><td>با <code>--timeout 300</code> دوباره اجرا کن</td></tr>
+        <tr><td>GPU در دسترس نیست</td><td>همیشه <code>gpu=False</code> در فراخوانی‌های TTS بگذار</td></tr>
+        <tr><td><code>ImportError: cannot import name 'BeamSearchScorer'</code></td><td>نسخهٔ transformers خیلی جدید است: <code>pip install "transformers==4.40.2"</code></td></tr>
+        <tr><td><code>Weights only load failed ... XttsConfig</code></td><td>torch ۲.۶ به بالاست: <code>pip install "torch==2.5.1" "torchaudio==2.5.1"</code></td></tr>
+        <tr><td>پورت ۸۰ اشغال است</td><td><code>ss -tlnp | grep 80</code> و سرویس مزاحم را متوقف کن</td></tr>
+        <tr><td>سرویس بالا نمی‌آید</td><td>لاگ را ببین: <code>tail -f /var/log/supervisor/persian-tts.log</code></td></tr>
+        <tr><td>سرویس مدام ری‌استارت می‌شود</td><td>مقدار <code>startsecs</code> را افزایش بده (لود مدل کند است)</td></tr>
+      </table>
+    </section>
+
+    <!-- Commands -->
+    <section id="commands">
+      <h2>دستورات مفید</h2>
+      <div class="code-wrap">
+        <div class="code-head"><span class="code-lang">bash · server</span><button class="copy-btn">کپی</button></div>
+<pre><code><span class="cmt"># وضعیت سرویس</span>
+supervisorctl status persian-tts
+
+<span class="cmt"># دیدن لاگ زنده</span>
+tail -f /var/log/supervisor/persian-tts.log
+
+<span class="cmt"># ری‌استارت سرویس</span>
+supervisorctl restart persian-tts
+
+<span class="cmt"># تست مستقیم API</span>
+curl -X POST http://localhost:8000/tts \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"text":"سلام دنیا"}'</span> -o out.wav
+
+<span class="cmt"># ری‌استارت Nginx</span>
+systemctl restart nginx</code></pre>
+      </div>
+
+      <table>
+        <tr><th>آدرس</th><th>توضیح</th></tr>
+        <tr><td><code>http://IP/</code></td><td>صفحهٔ تست وب</td></tr>
+        <tr><td><code>http://IP/api/health</code></td><td>وضعیت سرویس</td></tr>
+        <tr><td><code>http://IP/api/tts</code></td><td>endpoint اصلی API</td></tr>
+      </table>
+    </section>
+
+    <footer>
+      <p>مستندات راه‌اندازی Persian TTS — موتور XTTS v2 · ساخته‌شده برای استقرار روی Ubuntu Server.</p>
+    </footer>
+
+  </main>
+</div>
+
+<script>
+  // copy buttons
+  document.querySelectorAll('.copy-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const pre = btn.closest('.code-wrap').querySelector('pre');
+      const text = pre.innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        const old = btn.textContent;
+        btn.textContent = 'کپی شد ✓';
+        btn.classList.add('copied');
+        setTimeout(() => { btn.textContent = old; btn.classList.remove('copied'); }, 1500);
+      });
+    });
+  });
+
+  // scrollspy
+  const links = document.querySelectorAll('#nav a');
+  const sections = [...links].map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  const spy = () => {
+    let current = sections[0];
+    const y = window.scrollY + 120;
+    for (const s of sections) { if (s.offsetTop <= y) current = s; }
+    links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + current.id));
+  };
+  window.addEventListener('scroll', spy);
+  spy();
+</script>
+</body>
+</html>

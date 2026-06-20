@@ -1,0 +1,143 @@
+# Persian TTS Setup — Cursor Automation Rules
+
+## Mission
+Deploy XTTS (Coqui) with ParsVoice Persian model on Ubuntu server via SSH.
+End goal: a running FastAPI TTS service + Nginx-served test web page.
+
+## SSH Connection
+- Connect via SSH using the credentials provided by the user.
+- Run ALL commands over SSH. Never assume local execution.
+- After each major step, verify it succeeded before moving on.
+- If a command fails, diagnose and fix before continuing.
+
+## Execution Order — follow EXACTLY in this sequence:
+
+### STEP 1 — System Audit
+```bash
+uname -a
+lsb_release -a
+nvidia-smi || echo "NO_GPU"
+free -h
+df -h /
+python3 --version || echo "NO_PYTHON"
+```
+
+### STEP 2 — System Dependencies
+```bash
+apt-get update -y
+apt-get install -y python3 python3-pip python3-venv git curl wget \
+    espeak-ng libsndfile1 ffmpeg nginx supervisor build-essential \
+    libssl-dev libffi-dev python3-dev
+```
+
+### STEP 3 — Create Project Directory & Virtualenv
+```bash
+mkdir -p /opt/persian-tts
+cd /opt/persian-tts
+python3 -m venv venv
+source venv/bin/activate
+pip install --upgrade pip
+```
+
+### STEP 4 — Install Python Dependencies
+```bash
+cd /opt/persian-tts
+source venv/bin/activate
+# Versions pinned for TTS 0.22.0 compatibility:
+#   torch < 2.6  (2.6 sets torch.load weights_only=True -> XTTS checkpoint load fails)
+#   transformers < 4.41 (newer versions removed BeamSearchScorer used by XTTS)
+pip install "torch==2.5.1" "torchaudio==2.5.1" --index-url https://download.pytorch.org/whl/cpu
+# If GPU detected in STEP 1, use: pip install "torch==2.5.1" "torchaudio==2.5.1" --index-url https://download.pytorch.org/whl/cu118
+pip install TTS==0.22.0
+pip install "transformers==4.40.2"
+pip install fastapi uvicorn python-multipart aiofiles
+```
+
+### STEP 5 — Download ParsVoice / XTTS Persian Model
+```bash
+cd /opt/persian-tts
+source venv/bin/activate
+python3 - <<'EOF'
+from TTS.api import TTS
+import os
+# Download XTTS v2 — best multilingual model with Persian support
+tts = TTS("tts_models/multilingual/multi-dataset/xtts_v2", gpu=False)
+print("Model downloaded successfully")
+EOF
+```
+
+### STEP 6 — Test TTS Locally
+```bash
+cd /opt/persian-tts
+source venv/bin/activate
+python3 - <<'EOF'
+from TTS.api import TTS
+import os
+tts = TTS("tts_models/multilingual/multi-dataset/xtts_v2", gpu=False)
+tts.tts_to_file(
+    text="سلام! این یک تست سیستم تبدیل متن به گفتار فارسی است.",
+    speaker_wav=None,
+    language="fa",
+    file_path="/opt/persian-tts/test_output.wav"
+)
+print("TTS test successful — /opt/persian-tts/test_output.wav")
+EOF
+ls -lh /opt/persian-tts/test_output.wav
+```
+
+### STEP 7 — Write FastAPI Service
+Write the file `/opt/persian-tts/app.py` with the content from `scripts/app.py` in this repo.
+
+### STEP 8 — Write Supervisor Config
+Write `/etc/supervisor/conf.d/persian-tts.conf` with the content from `scripts/persian-tts.conf`.
+
+### STEP 9 — Write Nginx Config
+Write `/etc/nginx/sites-available/persian-tts` with the content from `scripts/nginx.conf`.
+Then:
+```bash
+ln -sf /etc/nginx/sites-available/persian-tts /etc/nginx/sites-enabled/persian-tts
+rm -f /etc/nginx/sites-enabled/default
+nginx -t
+```
+
+### STEP 10 — Copy Web UI
+Copy `web/index.html` to `/var/www/persian-tts/index.html`:
+```bash
+mkdir -p /var/www/persian-tts
+```
+
+### STEP 11 — Start Services
+```bash
+supervisorctl reread
+supervisorctl update
+supervisorctl start persian-tts
+systemctl restart nginx
+systemctl enable nginx
+```
+
+### STEP 12 — Smoke Test
+```bash
+sleep 5
+curl -s -X POST http://localhost:8000/tts \
+  -H "Content-Type: application/json" \
+  -d '{"text":"سلام دنیا"}' \
+  -o /tmp/smoke_test.wav
+ls -lh /tmp/smoke_test.wav
+echo "=== SETUP COMPLETE ==="
+curl -s http://localhost/
+```
+
+## Error Handling Rules
+- If pip install fails due to memory: add `--no-cache-dir` flag
+- If torch download times out: retry with `--timeout 300`
+- If GPU not available: always use `gpu=False` in TTS calls
+- If port 80 is busy: check `ss -tlnp | grep 80` and stop conflicting service
+- If supervisor fails: check logs at `/var/log/supervisor/persian-tts.log`
+
+## File Writing Rule
+When writing multi-line files over SSH, use heredoc syntax:
+```bash
+cat > /path/to/file << 'HEREDOC'
+...content...
+HEREDOC
+```
